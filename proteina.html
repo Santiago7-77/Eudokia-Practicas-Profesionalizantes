@@ -740,7 +740,11 @@ document.querySelectorAll('.menu-footer').forEach(function(menu){
       
       if (cert === 'ANMAT') {
         var link = document.createElement('a');
-        link.href = 'https://www.argentina.gob.ar/anmat';
+        if (productName === 'Star Nutrition Protein 1 KG') {
+          link.href = 'https://inal.sifega.anmat.gob.ar/RegistroRNPA.html?2a02711134';
+        } else {
+          link.href = 'https://www.argentina.gob.ar/anmat';
+        }
         link.target = '_blank';
         link.appendChild(img);
         certContainer.appendChild(link);
