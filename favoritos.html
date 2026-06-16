@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="style.css">
+  <title>EUDOKIA</title>
+  <style>
+    .fade-in, .producto.fade-in, #banda-descuento.fade-in {
+      opacity: 0;
+      transition: opacity 2.2s cubic-bezier(.25,.8,.25,1);
+    }
+    .fade-in.visible, .producto.fade-in.visible, #banda-descuento.fade-in.visible {
+      opacity: 1;
+    }
+    #fade-text {
+      display: block;
+      margin: 2.5rem auto 1.2rem;
+      max-width: 1200px;
+    }
+    #banda-descuento {
+      position: absolute;
+      top: 8px;
+      right: -22px;
+      width: 120px;
+      height: 34px;
+      background: linear-gradient(120deg, #00cbff 70%, #fff 100%);
+      color: #fff;
+      font-family: 'Orbitron', Arial, sans-serif;
+      font-size: 1.1rem;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: rotate(20deg);
+      box-shadow: 0 2px 12px #00cbff99;
+      letter-spacing: 2px;
+      z-index: 20;
+      border-radius: 8px;
+      text-shadow: 2px 2px 8px #000, 0 0 6px #00cbff;
+    }
+    main {
+      display: flex;
+      justify-content: center;
+    }
+    .info-button {
+      font-family: 'Orbitron', Arial, sans-serif;
+      cursor: pointer;
+      background: #2fa84c !important;
+      color: #ffffff !important;
+      border: none;
+      padding: 0.8rem 1rem;
+      border-radius: 8px;
+      text-transform: uppercase;
+      font-weight: bold;
+      transition: transform 0.18s ease, box-shadow 0.2s ease;
+      order: -1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+    }
+    .info-button:hover {
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+    }
+    .producto {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 520px;
+    }
+    .producto .info {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .info-modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      padding: 1rem;
+    }
+    .info-modal-overlay.visible {
+      display: flex;
+    }
+    .info-modal {
+      width: min(75vw, 1200px);
+      max-width: 1200px;
+      max-height: 85vh;
+      background: #0c0c0c;
+      border: 2px solid #00cbff;
+      border-radius: 20px;
+      padding: 1.5rem;
+      box-shadow: 0 0 60px rgba(0, 0, 0, 0.45);
+      color: #fff;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      overflow: hidden;
+    }
+    .info-modal-overlay.visible {
+    }
+    .info-modal-overlay.visible .info-modal {
+    }
+    @keyframes overlay-fade {
+      from { background: rgba(0, 0, 0, 0); }
+      to { background: rgba(0, 0, 0, 0.75); }
+    }
+    @keyframes modal-pop {
+      0% { opacity: 0; transform: translateY(20px) scale(0.96); }
+      60% { opacity: 1; transform: translateY(-8px) scale(1.03); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .info-modal h2 {
+      margin: 0 0 1rem;
+      font-size: 2.2rem;
+    }
+    .info-modal .modal-content {
+      display: flex;
+      gap: 1.5rem;
+      height: 100%;
+    }
+    .info-modal .modal-image {
+      width: 45%;
+      min-width: 220px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.8rem;
+    }
+    .info-modal .modal-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 14px;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.25);
+    }
+    .info-modal .modal-details {
+      width: 55%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .info-modal .modal-body {
+      flex: 1;
+      overflow: auto;
+      font-size: 1.25rem;
+      line-height: 1.8;
+    }
+    .cert-title {
+      margin: 1.25rem 0 0.65rem;
+      color: rgba(255, 255, 255, 0.92);
+      font-size: 1.05rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .certifications {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    .certifications img {
+      height: 84px;
+      width: auto;
+      min-width: 84px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.06);
+      padding: 0.55rem;
+      box-shadow: 0 0 16px rgba(0,0,0,0.25);
+    }
+    .favorite-btn {
+      font-family: 'Orbitron', Arial, sans-serif;
+      cursor: pointer;
+      background: transparent;
+      color: #fff;
+      border: 2px solid #00cbff;
+      padding: 0.9rem 1.15rem;
+      border-radius: 10px;
+      text-transform: uppercase;
+      font-weight: bold;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      transition: transform 0.18s ease, box-shadow 0.2s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+      flex: 1 1 0;
+      min-width: 0;
+    }
+    .favorite-btn:hover {
+      box-shadow: 0 0 14px rgba(0, 203, 255, 0.24);
+    }
+    .favorite-btn .star-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.6rem;
+      height: 1.6rem;
+      border-radius: 50%;
+      background: transparent;
+      color: #00cbff;
+      border: 1px solid rgba(0, 203, 255, 0.45);
+      font-size: 1rem;
+      transition: background 0.2s ease, color 0.2s ease, text-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .favorite-btn.active {
+      color: #000;
+      background: #00cbff;
+      border-color: #00cbff;
+      box-shadow: 0 0 22px rgba(0, 203, 255, 0.55);
+    }
+    .favorite-btn.active .star-icon {
+      background: #ffffff;
+      color: #00cbff;
+      border-color: #00cbff;
+      text-shadow: 0 0 16px rgba(0, 203, 255, 0.95);
+    }
+    .modal-actions {
+      margin-top: 1.5rem;
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 0.85rem;
+      align-items: center;
+    }
+    .favorite-btn,
+    .action-btn {
+      flex: 1 1 0;
+      min-width: 0;
+      font-family: 'Orbitron', Arial, sans-serif;
+      cursor: pointer;
+      background: transparent;
+      color: #fff;
+      border: 2px solid #00cbff;
+      padding: 0.9rem 1.2rem;
+      border-radius: 10px;
+      text-transform: uppercase;
+      font-weight: bold;
+      transition: transform 0.18s ease, box-shadow 0.2s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+    .action-btn:hover {
+      box-shadow: 0 0 14px rgba(0, 203, 255, 0.24);
+    }
+    .action-btn.remove-mode {
+      color: #ff3b3b;
+      border-color: #ff3b3b;
+      background: rgba(255, 59, 59, 0.08);
+    }
+    .action-btn.remove-mode:hover {
+      background: rgba(255, 59, 59, 0.18);
+      box-shadow: 0 0 18px rgba(255, 59, 59, 0.35);
+    }
+    .buy-now-btn {
+      background: #00cbff;
+      color: #000;
+      border-color: #00cbff;
+    }
+    .quantity-panel {
+      margin-top: 1rem;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 1rem 1rem 1.2rem;
+      width: min(100%, 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 0.85rem;
+    }
+    .quantity-header {
+      font-family: 'Orbitron', Arial, sans-serif;
+      color: #fff;
+      font-size: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .quantity-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+    }
+    .quantity-btn {
+      font-family: 'Orbitron', Arial, sans-serif;
+      width: 2.5rem;
+      height: 2.5rem;
+      border: 2px solid #00cbff;
+      border-radius: 12px;
+      background: transparent;
+      color: #00cbff;
+      font-size: 1.3rem;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease, transform 0.18s ease;
+    }
+    .quantity-btn:hover {
+      background: rgba(0, 203, 255, 0.12);
+    }
+    #cart-quantity-value {
+      min-width: 2rem;
+      text-align: center;
+      font-family: 'Orbitron', Arial, sans-serif;
+      font-size: 1.2rem;
+      color: #fff;
+    }
+    .confirm-btn {
+      align-self: center;
+      background: #00cbff;
+      color: #000;
+      border-color: #00cbff;
+    }
+    .quality-label {
+      margin-top: 1.2rem;
+      margin-bottom: 0.9rem;
+      font-weight: bold;
+      text-transform: uppercase;
+      display: inline-block;
+      padding: 0.35rem 0.7rem;
+      border-radius: 999px;
+      letter-spacing: 0.05em;
+      font-size: 0.95rem;
+    }
+    .quality-concentrada {
+      color: #d4af37;
+      background: rgba(212, 175, 55, 0.14);
+    }
+    .producto {
+      position: relative;
+    }
+    .producto .remove-item-btn {
+      position: absolute;
+      top: 2px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 25;
+      border: 2px solid #ff3b3b;
+      background: #ff3b3b;
+      color: #ffffff;
+      font-family: 'Orbitron', Arial, sans-serif;
+      font-size: 0.95rem;
+      font-weight: bold;
+      padding: 0.5rem 0.75rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease;
+    }
+    .producto .remove-item-btn:hover {
+      background: #ff5252;
+      transform: translate(-50%, -1px);
+      box-shadow: 0 0 14px rgba(255, 59, 59, 0.28);
+    }
+    .empty-favorites {
+      color: #fff;
+      font-family: 'Orbitron', Arial, sans-serif;
+      text-align: center;
+      padding: 3rem 1rem;
+      font-size: 1.4rem;
+      opacity: 0.9;
+    }
+    .quality-aislada {
+      color: #d3d3d3;
+      background: rgba(211, 211, 211, 0.16);
+    }
+    .quality-hidrolizada {
+      color: #7ed4ff;
+      background: rgba(126, 212, 255, 0.18);
+    }
+    .quality-vegetal {
+      color: #57c24b;
+      background: rgba(87, 194, 75, 0.16);
+    }
+    .protein-amount {
+      margin-top: 0.75rem;
+      font-weight: bold;
+      color: #ffffff;
+      font-size: 1.12rem;
+      opacity: 0.95;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      width: 100%;
+    }
+    .modal-header h2 {
+      margin: 0;
+      font-size: 1.8rem;
+      flex: 1;
+    }
+    .modal-close {
+      background: #00cbff;
+      border: none;
+      color: #000;
+      padding: 0.6rem 1rem;
+      font-family: 'Orbitron', Arial, sans-serif;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: bold;
+      white-space: nowrap;
+      align-self: flex-start;
+    }
+  </style>
+</head>
+<body style="padding-bottom: 200px;">
+    <header>
+      <div style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
+        <div style="display: flex; align-items: center;">
+          <img src="https://i.postimg.cc/Mp1y3gh4/eudokia-icono.png" alt="EUDOKIA" style="width:90px; height:90px; margin-right: 28px;">
+          <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; margin-left: 15px;">
+            <span style="color: white; font-size: 1.6rem; font-weight: bold; transform: scaleX(1.3); display: inline-block; line-height: 1;">EUDOKIA</span>
+            <span style="color: white; font-size: 1.6rem; font-weight: bold; transform: scaleX(1.3); display: inline-block; line-height: 1; margin-top: -0.2em;">SUPLEMENTS</span>
+          </div>
+        </div>
+        <div style="flex:1; display:flex; justify-content:center;">
+          <form style="display:flex; align-items:center; background: #000; border: 2px solid #fff; border-radius: 0; padding: 0.2rem 1rem;" onsubmit="return false;">
+            <input type="text" id="busqueda" placeholder="¿Qué estás buscando?" style="background: #000; color: #fff; border: none; outline: none; font-size: 1rem; padding: 0.6rem 0.8rem; width: 700px; border-radius: 0;" />
+            <button type="submit" style="background: none; border: none; cursor: pointer; padding: 0 0.5rem;">
+              <img src="https://cdn-icons-png.flaticon.com/512/54/54481.png" alt="Buscar" style="width: 22px; height: 22px; filter: invert(1);">
+            </button>
+          </form>
+        </div>
+        <nav style="margin-right: 0; display: flex; align-items: center;">
+          
+            <button class="btn-header btn-inises" style="margin-left: 0.5em; margin-right: 1em; justify-content: center; align-items: center;" onclick="location.href='iniciarsesion.html'">
+            <img src="https://i.postimg.cc/q7shxmJ4/inises.png" alt="icono iniciar sesión" style="height: 38px; width: auto; margin-right: 0.5em;" />
+            <span style="display: flex; flex-direction: column; align-items: center; justify-content: center;">
+            <span>¡Hola! Iniciá sesión</span>
+            <span style="font-size: 0.85em; font-weight: normal; margin-top: 0.2em;">O podés registrarte</span>
+            </span>
+            </button>
+
+            <button id="btn-open-favoritos" class="btn-header btn-favoritos" type="button" onclick="openFavoritesWithParam()" style="margin-left: 0.5em; margin-right: 1em; justify-content: center; align-items: center; min-height: 56px; display: inline-flex; text-decoration: none; color: inherit; background: transparent; border: 2px solid #00cbff; border-radius: 10px; padding: 0.7rem 1rem;">
+              <img src="https://i.postimg.cc/jdzS9Mw1/star.png" alt="icono favoritos" style="height: 38px; width: auto; margin-right: 0.5em;" />
+              <span style="display: flex; align-items: center; justify-content: center; width: 100%;">Favoritos</span>
+            </button>
+            <button class="btn-header btn-carrito" style="margin-left: 0.5em; margin-right: 1em; justify-content: center; align-items: center;" onclick="location.href='carrito.html'">
+  <img src="https://i.postimg.cc/BZL8hQQm/carrito.png" alt="icono carrito" style="height: 38px; width: auto; margin-right: 0.5em;" />
+  <span style="display: flex; align-items: center; justify-content: center; width: 100%;">Carrito</span>
+</button>
+        </nav>
+      </div>
+    </header>
+<footer style="background: #00cbff; color: #fff; padding: 0.5rem 0; margin-top: 0;">
+  <nav style="display: flex; align-items: center; justify-content: center; gap: 4.2rem; font-family: 'Orbitron', Arial, sans-serif;">
+    <a href="index.html" style="background: none; border: none; color: #fff; font-family: inherit; font-size: 1.35rem; font-weight: bold; cursor: pointer; text-shadow: 2px 2px 8px rgba(0,0,0,0.45); text-decoration: none;">INICIO</a>
+    <div class="menu-footer" style="position: relative;">
+      <button class="btn-footer" style="background: none; border: none; color: #fff; font-family: inherit; font-size: 1.35rem; font-weight: bold; cursor: pointer; text-shadow: 2px 2px 8px rgba(0,0,0,0.45); padding-bottom: 1.2em;">CATEGORÍAS</button>
+      <ul class="submenu-footer" style="position: absolute; left: 50%; top: 2.2em; transform: translateX(-50%); background: #000; color: #fff; list-style: none; padding: 0.5em 1em; border-radius: 8px; box-shadow: 0 2px 12px rgba(0,0,0,0.18); z-index: 100; min-width: 140px;">
+        <li><button class="submenu-btn">PROTEÍNAS</button></li>
+        <li><button class="submenu-btn">CREATINAS</button></li>
+        <li><button class="submenu-btn">BCAAs</button></li>
+        <li><button class="submenu-btn">PREENTRENOS</button></li>
+        <li><button class="submenu-btn">TERMOGÉNICOS</button></li>
+        <li><button class="submenu-btn">COLÁGENOS</button></li>
+        <li><button class="submenu-btn">GLUTAMINAS</button></li>
+        <li><button class="submenu-btn">OMEGA 3</button></li>
+      </ul>
+    </div>
+    <div class="menu-footer" style="position: relative;">
+      <button class="btn-footer" style="background: none; border: none; color: #fff; font-family: inherit; font-size: 1.35rem; font-weight: bold; cursor: pointer; text-shadow: 2px 2px 8px rgba(0,0,0,0.45); padding-bottom: 1.2em;">MARCAS</button>
+      <ul class="submenu-footer" style="position: absolute; left: 50%; top: 2.2em; transform: translateX(-50%); background: #000; color: #fff; list-style: none; padding: 0.5em 1em; border-radius: 8px; box-shadow: 0 2px 12px rgba(0,0,0,0.18); z-index: 100; min-width: 140px;">
+        <li><button class="submenu-btn" onclick="location.href='star.html'">STAR</button></li>
+        <li><button class="submenu-btn" onclick="location.href='ena.html'">ENA</button></li>
+        <li><button class="submenu-btn" onclick="location.href='gold.html'">BODY ADVANCE</button></li>
+        <li><button class="submenu-btn" onclick="location.href='gold.html'">GOLD</button></li>
+        <li><button class="submenu-btn" onclick="location.href='onefit.html'">ONE FIT</button></li>
+        <li><button class="submenu-btn" onclick="location.href='xtrenght.html'">XTRENGHT</button></li>
+        <li><button class="submenu-btn" onclick="location.href='optimum.html'">OPTIMUM</button></li>
+      </ul>
+    </div>
+    <button class="btn-footer" style="background: none; border: none; color: #fff; font-family: inherit; font-size: 1.35rem; font-weight: bold; cursor: pointer; text-shadow: 2px 2px 8px rgba(0,0,0,0.45);" onclick="location.href='ofertas.html'">OFERTAS</button>
+    <a href="https://mail.google.com/mail/?view=cm&fs=1&to=eudokiasuplements@gmail.com" target="_blank" style="background: none; border: none; color: #fff; font-family: inherit; font-size: 1.35rem; font-weight: bold; cursor: pointer; text-shadow: 2px 2px 8px rgba(0,0,0,0.45); text-decoration: none;">CONTACTO</a>
+  </nav>
+<script>
+// Menú desplegable animado para footer (mejorado)
+document.querySelectorAll('.menu-footer').forEach(function(menu){
+  var submenu = menu.querySelector('.submenu-footer');
+  menu.addEventListener('mouseenter', function(){
+    submenu.classList.add('show');
+  });
+  menu.addEventListener('mouseleave', function(){
+    submenu.classList.remove('show');
+  });
+});
+</script>
+</footer>
+  <div style="text-align: center; margin-top: 2.5rem;">
+    <span id="fade-text" class="fade-in" style="color: rgb(255, 255, 255); font-family: 'Orbitron', Arial, sans-serif; font-size: 2.5rem; font-weight: bold; display: block; text-transform: uppercase;">
+      ENCONTRÁ ACÁ LOS PRODUCTOS QUE TE GUSTARON
+    </span>
+  </div>
+
+  <main>
+  <section id="productos" class="productos">
+    <div class="producto fade-in" style="box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5); margin-top: 1.3rem; position: relative; overflow: visible; transition: transform 0.18s, box-shadow 0.35s;">
+      <button type="button" class="remove-item-btn" title="QUITAR" onclick="removeFavoriteProduct(this)">QUITAR</button>
+      <img src="https://i.postimg.cc/NFWHpxbB/proteina.jpg" style="display: block; margin: 0 auto; width: 100%; height: 172px; object-fit: contain;" alt="Proteína">
+      <div class="info" style="display: flex; flex-direction: column; justify-content: space-between;">
+        <div>
+          <h3 style="font-size: 0.8rem; font-weight: bold;">Star Nutrition Protein 1 KG</h3>
+          <p style="font-size: 1.4rem; margin-top: -0.71rem;">47.450 ARS</p>
+          <p style="font-size: 0.7rem; font-weight: normal; margin-top: 0.1rem;"><s>65.000 ARS</s></p>
+          <div class="precio" style="color: #2f9e4b; margin-top: 1rem;">EN STOCK</div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+          <button style="font-family: 'Orbitron', Arial, sans-serif;"><a href="proteina.html" style="color: #ffffff; text-decoration: none; font-family: inherit;">COMPRAR</a></button>
+          <button style="font-family: 'Orbitron', Arial, sans-serif;"><a href="proteina.html" style="color: #ffffff; text-decoration: none; font-family: inherit;">AÑADIR AL CARRITO</a></button>
+        </div>
+      </div>
+    </div>
+  </section>
+  </main>
+
+  <div id="info-modal-overlay" class="info-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="info-modal-title">
+    <div class="info-modal">
+      <div class="modal-content">
+        <div class="modal-image">
+          <img id="info-modal-img" src="" alt="Imagen del producto" />
+        </div>
+        <div class="modal-details">
+          <div class="modal-header">
+            <h2 id="info-modal-title">Información del producto</h2>
+            <button type="button" class="modal-close" onclick="closeInfoModal()">CERRAR</button>
+          </div>
+          <div class="modal-body">
+            <p id="info-modal-text">añadir texto</p>
+            <p id="info-modal-quality" class="quality-label quality-concentrada">CONCENTRADA</p>
+            <p id="info-modal-protein" class="protein-amount">Proteína por servicio: 24 g</p>
+            <p class="cert-title">Certificaciones de calidad</p>
+            <div id="info-modal-certifications" class="certifications"></div>
+          </div>
+          <div class="modal-actions">
+            <button id="info-modal-addcart" type="button" class="action-btn" onclick="showCartQuantity()">Añadir al carrito</button>
+            <button id="info-modal-buy" type="button" class="action-btn buy-now-btn" onclick="buyNow()">Comprar ahora</button>
+          </div>
+          <div id="cart-quantity-panel" class="quantity-panel" style="display:none;">
+            <div class="quantity-header">Cantidad a añadir</div>
+            <div class="quantity-controls">
+              <button type="button" class="quantity-btn" onclick="changeCartQuantity(-1)">-</button>
+              <span id="cart-quantity-value">1</span>
+              <button type="button" class="quantity-btn" onclick="changeCartQuantity(1)">+</button>
+            </div>
+            <button type="button" class="action-btn confirm-btn" onclick="confirmAddToCart()">Confirmar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<footer class="fixed-footer" style="width: 100%; background: #000000; color: #fff; text-align: center; padding: 1rem 0; position: fixed; bottom: 0; left: 0; z-index: 1000; font-family: 'Orbitron', Arial, sans-serif;">
+  <p>&copy; 2026 EUDOKIA SUPLEMENTS. Todos los derechos reservados.</p>
+</footer>
+<script>
+  // Fade-in para texto principal y bloques de producto
+  window.addEventListener('DOMContentLoaded', function() {
+    document.getElementById('fade-text').classList.add('visible');
+    // Fade-in para todos los bloques de producto
+    var productos = document.querySelectorAll('.producto.fade-in');
+    productos.forEach(function(el, i) {
+      setTimeout(function() {
+        // Aplica fade-in al bloque
+        el.classList.add('visible');
+        // Aplica fade-in a la banda si existe
+        var banda = el.querySelector('#banda-descuento');
+        if (banda) banda.classList.add('visible');
+      }, 350 + i * 120);
+    });
+  });
+
+  document.getElementById('busqueda').addEventListener('input', function() {
+    var filtro = this.value.toLowerCase();
+    var productos = document.querySelectorAll('.producto');
+    productos.forEach(function(producto) {
+      var texto = producto.innerText.toLowerCase();
+      producto.style.display = texto.includes(filtro) ? '' : 'none';
+    });
+  });
+
+  var productImageMap = {
+    'Star Nutrition Protein 1 KG': 'https://i.postimg.cc/NFWHpxbB/proteina.jpg',
+    'ENA Sport Protein 1 KG': 'https://i.postimg.cc/pL82Mfqx/proteina2-(1).jpg',
+    'Xtrenght Nutrition Protein 1 KG': 'https://i.postimg.cc/MpRWJ7dW/proteina2-(2).jpg',
+    'Optimum Nutrition Protein 1 KG': 'https://i.postimg.cc/JzJ1CNPR/proteina2-(3).jpg',
+    'Isopure Protein 1 KG': 'https://i.postimg.cc/cLYsGRXS/proteina2-(4).jpg',
+    'Dymatize Protein 1 KG': 'https://i.postimg.cc/1zQym8jZ/proteina2-(5).jpg',
+    'BSN Protein 1 KG': 'https://i.postimg.cc/zfrqzycY/proteina2-(6).jpg',
+    'Transparent Labs Protein 1 KG': 'https://i.postimg.cc/y89VCmvd/proteina2-(7).jpg'
+  };
+
+  var productTextMap = {
+    'Star Nutrition Protein 1 KG': 'Esta proteína de suero está diseñada para recuperación muscular después del entrenamiento, con un perfil enfocado en brindar aminoácidos de calidad para apoyar el crecimiento muscular y la reparación de tejidos.',
+    'ENA Sport Protein 1 KG': 'Esta formulación está pensada para deportistas que buscan una suplementación proteica premium, con un enfoque en la recuperación post-entrenamiento y el aporte de proteína por porción para apoyar el desarrollo muscular.',
+    'Xtrenght Nutrition Protein 1 KG': 'Esta proteína está orientada a quienes entrenan con intensidad y requieren una fuente confiable de aminoácidos, destacándose por su mezcla equilibrada para ayudar a mantener masa muscular mientras se trabaja en el rendimiento.',
+    'Optimum Nutrition Protein 1 KG': 'Esta opción es conocida por su calidad y pureza, ofreciendo una fuente de proteína de suero muy valorada entre atletas que buscan optimizar la recuperación y el crecimiento muscular sin sacrificar la digestibilidad.',
+    'Isopure Protein 1 KG': 'Esta proteína se caracteriza por su fórmula limpia y de rápida absorción, pensada para quienes desean un suplemento sin muchos ingredientes añadidos, ideal para soporte muscular en etapas de entrenamiento exigente.',
+    'Dymatize Protein 1 KG': 'Esta proteína está orientada a entrenamientos intensos y procesos de recuperación acelerada, con una fórmula diseñada para absorberse rápidamente y contribuir al mantenimiento de la masa muscular tras el ejercicio.',
+    'BSN Protein 1 KG': 'Esta alternativa ofrece un perfil pensado para usuarios que buscan una proteína sabrosa y versátil, enfocada en apoyar la recuperación diaria y aportar ingredientes de calidad en cada porción.',
+    'Transparent Labs Protein 1 KG': 'Esta fórmula transparente y de alta calidad está pensada para deportistas exigentes, con ingredientes seleccionados para respaldar la recuperación muscular y el desarrollo del tejido proteico sin aditivos innecesarios.'
+  };
+
+  var productQualityMap = {
+    'Star Nutrition Protein 1 KG': 'CONCENTRADA',
+    'ENA Sport Protein 1 KG': 'AISLADA',
+    'Xtrenght Nutrition Protein 1 KG': 'HIDROLIZADA',
+    'Optimum Nutrition Protein 1 KG': 'CONCENTRADA',
+    'Isopure Protein 1 KG': 'AISLADA',
+    'Dymatize Protein 1 KG': 'HIDROLIZADA',
+    'BSN Protein 1 KG': 'VEGETAL',
+    'Transparent Labs Protein 1 KG': 'CONCENTRADA'
+  };
+
+  var productProteinAmountMap = {
+    'Star Nutrition Protein 1 KG': '24 g',
+    'ENA Sport Protein 1 KG': '24 g',
+    'Xtrenght Nutrition Protein 1 KG': '25 g',
+    'Optimum Nutrition Protein 1 KG': '24 g',
+    'Isopure Protein 1 KG': '25 g',
+    'Dymatize Protein 1 KG': '25 g',
+    'BSN Protein 1 KG': '24 g',
+    'Transparent Labs Protein 1 KG': '25 g'
+  };
+
+  var productCertificationsMap = {
+    'Star Nutrition Protein 1 KG': ['ANMAT', 'RNPA'],
+    'ENA Sport Protein 1 KG': ['ANMAT', 'RNPA'],
+    'Xtrenght Nutrition Protein 1 KG': ['ANMAT', 'RNPA'],
+    'Optimum Nutrition Protein 1 KG': ['ANMAT', 'RNPA'],
+    'Isopure Protein 1 KG': ['ANMAT', 'SIN TACC', 'RNPA'],
+    'Dymatize Protein 1 KG': ['ANMAT', 'RNPA'],
+    'BSN Protein 1 KG': ['ANMAT', 'RNPA'],
+    'Transparent Labs Protein 1 KG': ['ANMAT', 'SIN TACC', 'RNPA']
+  };
+
+  function renderCertifications(productName) {
+    var certContainer = document.getElementById('info-modal-certifications');
+    certContainer.innerHTML = '';
+    var certs = productCertificationsMap[productName] || ['ANMAT', 'RNPA'];
+    var logoMap = {
+      'ANMAT': 'https://i.postimg.cc/kMbWqC2q/Anmat.png',
+      'RNPA': 'https://i.postimg.cc/05w7PvzQ/rnpa.png',
+      'SIN TACC': 'https://i.postimg.cc/vTfnzrJJ/sin-tacc-icon.png'
+    };
+    certs.forEach(function(cert) {
+      var img = document.createElement('img');
+      img.src = logoMap[cert] || '';
+      img.alt = cert + ' logo';
+      img.title = cert;
+      
+      if (cert === 'ANMAT') {
+        var link = document.createElement('a');
+        link.href = 'https://www.argentina.gob.ar/anmat';
+        link.target = '_blank';
+        link.appendChild(img);
+        certContainer.appendChild(link);
+      } else {
+        certContainer.appendChild(img);
+      }
+    });
+  }
+
+  function updateFavoriteButton(productName) {
+    var btn = document.getElementById('info-modal-favorite');
+    if (!btn) return;
+    var favorites = JSON.parse(localStorage.getItem('favorites') || '{}');
+    var isFavorite = !!favorites[productName];
+    var star = btn.querySelector('.star-icon');
+    var label = btn.querySelector('span:last-child');
+    if (isFavorite) {
+      btn.classList.add('active');
+      star.textContent = '★';
+      label.textContent = 'Añadido a favoritos';
+    } else {
+      btn.classList.remove('active');
+      star.textContent = '☆';
+      label.textContent = 'Añadir a favoritos';
+    }
+  }
+
+  function removeFavoriteProduct(button) {
+    var productCard = button.closest('.producto');
+    if (!productCard) return;
+    var titleEl = productCard.querySelector('h3');
+    var productName = titleEl ? titleEl.textContent.trim() : null;
+    if (productName) {
+      var favorites = JSON.parse(localStorage.getItem('favorites') || '{}');
+      delete favorites[productName];
+      localStorage.setItem('favorites', JSON.stringify(favorites));
+      console.log('Removed favorite:', productName);
+    }
+    productCard.remove();
+    if (!document.querySelector('.producto')) {
+      var section = document.getElementById('productos');
+      if (section) {
+        var emptyMsg = document.createElement('div');
+        emptyMsg.className = 'empty-favorites';
+        emptyMsg.textContent = 'No hay productos en favoritos.';
+        section.appendChild(emptyMsg);
+      }
+    }
+  }
+
+  var cartProductName = null;
+  var cartQuantity = 1;
+
+  function toggleFavorite() {
+    var productName = document.getElementById('info-modal-title').textContent;
+    var favorites = JSON.parse(localStorage.getItem('favorites') || '{}');
+    var btn = document.getElementById('info-modal-favorite');
+    var star = btn.querySelector('.star-icon');
+    var label = btn.querySelector('span:last-child');
+    var isFavorite = !favorites[productName];
+    if (isFavorite) {
+      favorites[productName] = true;
+      btn.classList.add('active');
+      star.textContent = '★';
+      label.textContent = 'Añadido a favoritos';
+    } else {
+      delete favorites[productName];
+      btn.classList.remove('active');
+      star.textContent = '☆';
+      label.textContent = 'Añadir a favoritos';
+    }
+    localStorage.setItem('favorites', JSON.stringify(favorites));
+    console.log('toggleFavorite(): saved favorites ->', favorites);
+    // Notificar a otras ventanas/pestañas que los favoritos cambiaron (BroadcastChannel)
+    try {
+      var bc = new BroadcastChannel('eudokia-favs');
+      bc.postMessage({ type: 'favorites-updated', product: productName, favorites: favorites });
+      bc.close();
+    } catch (e) {
+      // BroadcastChannel no soportado o error - ignorar
+    }
+  }
+
+  function showCartQuantity() {
+    var panel = document.getElementById('cart-quantity-panel');
+    var addBtn = document.getElementById('info-modal-addcart');
+    if (addBtn.classList.contains('remove-mode')) {
+      removeCartItem();
+      return;
+    }
+    if (panel.style.display === 'flex') {
+      panel.style.display = 'none';
+      return;
+    }
+    cartProductName = document.getElementById('info-modal-title').textContent;
+    cartQuantity = 1;
+    document.getElementById('cart-quantity-value').textContent = cartQuantity;
+    panel.style.display = 'flex';
+  }
+
+  function changeCartQuantity(amount) {
+    cartQuantity = Math.max(1, cartQuantity + amount);
+    document.getElementById('cart-quantity-value').textContent = cartQuantity;
+  }
+
+  function confirmAddToCart() {
+    var panel = document.getElementById('cart-quantity-panel');
+    var addBtn = document.getElementById('info-modal-addcart');
+    var cart = JSON.parse(localStorage.getItem('cart') || '{}');
+    cart[cartProductName] = cartQuantity;
+    localStorage.setItem('cart', JSON.stringify(cart));
+    addBtn.textContent = 'Quitar del carrito';
+    addBtn.classList.add('active', 'remove-mode');
+    panel.style.display = 'none';
+  }
+
+  function removeCartItem() {
+    var productName = document.getElementById('info-modal-title').textContent;
+    var cart = JSON.parse(localStorage.getItem('cart') || '{}');
+    delete cart[productName];
+    localStorage.setItem('cart', JSON.stringify(cart));
+    var addBtn = document.getElementById('info-modal-addcart');
+    addBtn.textContent = 'Añadir al carrito';
+    addBtn.classList.remove('active', 'remove-mode');
+    document.getElementById('cart-quantity-panel').style.display = 'none';
+  }
+
+  function buyNow() {
+    window.alert('Proceder a comprar este producto ahora.');
+  }
+
+  function openInfoModal(productName) {
+    document.getElementById('info-modal-title').textContent = productName;
+    document.getElementById('info-modal-text').textContent = productTextMap[productName] || 'Información del producto próximamente.';
+    var quality = productQualityMap[productName] || 'CONCENTRADA';
+    var qualityElem = document.getElementById('info-modal-quality');
+    qualityElem.textContent = quality;
+    qualityElem.className = 'quality-label quality-' + quality.toLowerCase();
+    var proteinAmount = productProteinAmountMap[productName] || '24 g';
+    document.getElementById('info-modal-protein').textContent = 'Proteína por servicio: ' + proteinAmount;
+    renderCertifications(productName);
+    updateFavoriteButton(productName);
+    updateCartButton(productName);
+    document.getElementById('info-modal-img').src = productImageMap[productName] || 'https://i.postimg.cc/NFWHpxbB/proteina.jpg';
+    document.getElementById('info-modal-img').alt = productName;
+    document.getElementById('cart-quantity-panel').style.display = 'none';
+    document.getElementById('info-modal-overlay').classList.add('visible');
+  }
+
+  function updateCartButton(productName) {
+    var cart = JSON.parse(localStorage.getItem('cart') || '{}');
+    var addBtn = document.getElementById('info-modal-addcart');
+    if (cart[productName]) {
+      addBtn.textContent = 'Quitar del carrito';
+      addBtn.classList.add('active', 'remove-mode');
+    } else {
+      addBtn.textContent = 'Añadir al carrito';
+      addBtn.classList.remove('active', 'remove-mode');
+    }
+  }
+
+  function closeInfoModal() {
+    document.getElementById('info-modal-overlay').classList.remove('visible');
+  }
+
+  function initInfoButtons() {
+    document.querySelectorAll('.producto .info').forEach(function(info) {
+      var actions = info.querySelector('div:last-child');
+      if (!actions.querySelector('.info-button')) {
+        var titleEl = info.querySelector('h3');
+        var productName = titleEl ? titleEl.textContent.trim() : 'Producto';
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'info-button';
+        btn.style.fontFamily = "'Orbitron', Arial, sans-serif";
+        btn.style.cursor = 'pointer';
+        btn.textContent = 'INFORMACIÓN';
+        btn.onclick = function() {
+          openInfoModal(productName);
+        };
+        actions.appendChild(btn);
+      }
+    });
+  }
+
+  document.getElementById('info-modal-overlay').addEventListener('click', function(event) {
+    if (event.target === this) {
+      closeInfoModal();
+    }
+  });
+
+  // Abre la página favoritos pasando el contenido actual de localStorage['favorites'] como parámetro URL
+  function openFavoritesWithParam() {
+    try {
+      var favs = localStorage.getItem('favorites') || '{}';
+      var url = 'favoritos.html';
+      var encoded = encodeURIComponent(favs);
+      // Navegar en la misma pestaña a favoritos.html y enviar datos por URL si es necesario.
+      window.location.href = url + '?favs=' + encoded;
+    } catch (err) {
+      window.location.href = 'favoritos.html';
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', function() {
+    initInfoButtons();
+  });
+</script>
+</body>
+</html>

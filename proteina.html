@@ -411,9 +411,10 @@
             </span>
             </button>
 
-            <button class="btn-header btn-favoritos" style="margin-left: 0.5em; margin-right: 1em; justify-content: center; align-items: center; min-height: 56px;">
+            <button id="btn-open-favoritos" class="btn-header btn-favoritos" type="button" onclick="openFavoritesWithParam()" style="margin-left: 0.5em; margin-right: 1em; justify-content: center; align-items: center; min-height: 56px; display: inline-flex; text-decoration: none; color: inherit; background: transparent; border: 2px solid #00cbff; border-radius: 10px; padding: 0.7rem 1rem;">
               <img src="https://i.postimg.cc/jdzS9Mw1/star.png" alt="icono favoritos" style="height: 38px; width: auto; margin-right: 0.5em;" />
               <span style="display: flex; align-items: center; justify-content: center; width: 100%;">Favoritos</span>
+            </button>
             <button class="btn-header btn-carrito" style="margin-left: 0.5em; margin-right: 1em; justify-content: center; align-items: center;" onclick="location.href='carrito.html'">
   <img src="https://i.postimg.cc/BZL8hQQm/carrito.png" alt="icono carrito" style="height: 38px; width: auto; margin-right: 0.5em;" />
   <span style="display: flex; align-items: center; justify-content: center; width: 100%;">Carrito</span>
@@ -736,7 +737,16 @@ document.querySelectorAll('.menu-footer').forEach(function(menu){
       img.src = logoMap[cert] || '';
       img.alt = cert + ' logo';
       img.title = cert;
-      certContainer.appendChild(img);
+      
+      if (cert === 'ANMAT') {
+        var link = document.createElement('a');
+        link.href = 'https://www.argentina.gob.ar/anmat';
+        link.target = '_blank';
+        link.appendChild(img);
+        certContainer.appendChild(link);
+      } else {
+        certContainer.appendChild(img);
+      }
     });
   }
 
@@ -779,6 +789,15 @@ document.querySelectorAll('.menu-footer').forEach(function(menu){
       label.textContent = 'Añadir a favoritos';
     }
     localStorage.setItem('favorites', JSON.stringify(favorites));
+    console.log('toggleFavorite(): saved favorites ->', favorites);
+    // Notificar a otras ventanas/pestañas que los favoritos cambiaron (BroadcastChannel)
+    try {
+      var bc = new BroadcastChannel('eudokia-favs');
+      bc.postMessage({ type: 'favorites-updated', product: productName, favorites: favorites });
+      bc.close();
+    } catch (e) {
+      // BroadcastChannel no soportado o error - ignorar
+    }
   }
 
   function showCartQuantity() {
@@ -888,6 +907,19 @@ document.querySelectorAll('.menu-footer').forEach(function(menu){
       closeInfoModal();
     }
   });
+
+  // Abre la página favoritos pasando el contenido actual de localStorage['favorites'] como parámetro URL
+  function openFavoritesWithParam() {
+    try {
+      var favs = localStorage.getItem('favorites') || '{}';
+      var url = 'favoritos.html';
+      var encoded = encodeURIComponent(favs);
+      // Navegar en la misma pestaña a favoritos.html y enviar datos por URL si es necesario.
+      window.location.href = url + '?favs=' + encoded;
+    } catch (err) {
+      window.location.href = 'favoritos.html';
+    }
+  }
 
   window.addEventListener('DOMContentLoaded', function() {
     initInfoButtons();
